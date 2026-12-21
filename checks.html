@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Still Life · Checks</title>
+<h1>Dashboard checks</h1>
+<pre id="output">Starting…</pre>
+<script src="data.js"></script>
+<script>const output = document.getElementById("output");
+  output.textContent = "";
+  let passed = 0;
+  function check(name, condition) {
+    output.textContent += (condition ? "PASS " : "FAIL ") + name + "\n";
+    if (condition) passed++;
+  }
+  function rejects(rows) {
+    try { decode(rows); return false; }
+    catch { return true; }
+  }
+  const all = decode(demoRows);
+  const t = totals(all);
+  check("demo count", t.rounds === 120);
+  check("demo wins", t.escapes === 60 && t.caught === 60);
+  check("weighted percentage", percent(t.rate) === "50.0%");
+  check("escape-only time", duration(t.mean) === "47.2 s");
+  check("empty rate", percent(totals([]).rate) === "—");
+  const hard = matching(all, {difficulty: "Hard", statues: "pair", team: "solo"});
+  check("zero wins", totals(hard).rate === 0 && totals(hard).mean === null);
+  check("empty intersection", matching(hard, {route: "213"}).length === 0);
+  check("wildcard", matching(all, {difficulty: ""}).length === 12);
+  check("solo", totals(matching(all, {team: "solo"})).rounds === 57);
+  check("duo", totals(matching(all, {team: "duo"})).rounds === 63);
+  const hits = nextCounts(all);
+  check("portrait totals", hits[1] === 10 && hits[2] === 12 && hits[3] === 38);
+  check("swapped target", nextCounts([all[2]])[1] === 1);
+  check("duplicate mode", rejects([all[0], all[0]]));
+  check("bad total", rejects([{ ...all[0], rounds: 999 }]));
+  check("unknown route", rejects([{ ...all[0], mode: "Normal_one_solo_321" }]));
+  check("bad time", rejects([{ ...all[0], escape_seconds: -1 }]));
+  output.textContent += "\n" + passed + " / 16 checks passed.";</script>
+</html>
